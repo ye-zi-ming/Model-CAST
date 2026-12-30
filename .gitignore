@@ -1,0 +1,16 @@
+.DS_Store
+.env*
+__pycache__/
+node_modules/
+tests/*.png
+tests/checks/
+tests/*.log
+tests/regression-results/
+*-backup.json
+*.pt
+*.pth
+*.npz
+*.joblib
+*.ckpt
+*.safetensors
+*.onnx

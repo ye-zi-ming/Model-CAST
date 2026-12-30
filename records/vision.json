@@ -1,0 +1,722 @@
+[
+  {
+    "id": "06",
+    "title": "整张图分类",
+    "inputs": [
+      "image",
+      "micro"
+    ],
+    "inputNodes": [
+      "1.1.1.3"
+    ],
+    "outputNodes": [
+      "1.1.2.1"
+    ],
+    "ask": "要给整张图一个标签还是多个标签？类别与已有权重的标签表一致吗？",
+    "metric": "报告各类召回率和宏平均 F1。按试样或批次划分，避免同一试样的裁片跨集。",
+    "example": "按晶体形貌为每张视野标注主导晶形。若要逐个定位，请改选目标检测。",
+    "candidates": [
+      {
+        "id": "resnet50",
+        "name": "ResNet-50 图像分类",
+        "kind": "weight",
+        "source": "TorchVision",
+        "version": "ResNet50_Weights.IMAGENET1K_V2",
+        "url": "https://docs.pytorch.org/vision/stable/models/generated/torchvision.models.resnet50.html",
+        "routes": [
+          "direct",
+          "head",
+          "tune",
+          "fit"
+        ],
+        "requires": "optional",
+        "inputs": [
+          "image",
+          "micro"
+        ],
+        "family": [
+          "1.2.1.5"
+        ],
+        "needsMatch": true,
+        "why": "已有 ImageNet 类别可直接试用。新晶形可先冻结特征层，另训分类头。",
+        "check": "默认 weights=None 不带预训练参数。通用标签不含自定义晶形，先核对标签和输入通道。",
+        "next": "按权重说明缩放、归一化图像。用独立试样对比冻结特征与微调。",
+        "compute": "小批推断可先测 CPU 延迟，训练时记录分辨率和显存。",
+        "license": "查 TorchVision、ResNet-50 权重与 ImageNet 数据使用条件。"
+      },
+      {
+        "id": "vit-image",
+        "name": "ViT 图像编码器",
+        "kind": "backbone",
+        "source": "Google / Hugging Face",
+        "version": "google/vit-base-patch16-224-in21k",
+        "url": "https://huggingface.co/docs/transformers/tasks/image_classification",
+        "routes": [
+          "head",
+          "tune"
+        ],
+        "requires": "optional",
+        "inputs": [
+          "image",
+          "micro"
+        ],
+        "family": [
+          "1.2.1.5"
+        ],
+        "needsMatch": false,
+        "why": "把图像分块编码，复用特征并适配到自己的分类标签。",
+        "check": "示例检查点用于迁移。缩放到 224 像素后若细粒目标消失，应比较保留尺度的裁片方案。",
+        "next": "先固定图像编码器训练分类头，再比较部分解冻后的分组测试结果。",
+        "compute": "提高图像分辨率会增加图块数，留意显存和单图时延。",
+        "license": "查 Google ViT 对应模型卡及预训练数据条款。"
+      }
+    ]
+  },
+  {
+    "id": "07",
+    "title": "框出指定目标并计数",
+    "inputs": [
+      "image",
+      "micro",
+      "video"
+    ],
+    "inputNodes": [
+      "1.1.1.3"
+    ],
+    "outputNodes": [
+      "1.1.2.6",
+      "1.1.2.8"
+    ],
+    "ask": "每幅图要找哪些对象？视频统计每帧数量还是跨帧唯一对象数？",
+    "metric": "按类别报告框 mAP、漏检率、重复检测率及逐图计数 MAE。跨帧去重另核对轨迹与唯一计数。",
+    "example": "标注单个晶粒的外接框，按试样留出测试，另核查密集区和视野边缘的计数。",
+    "candidates": [
+      {
+        "id": "yolo",
+        "name": "YOLO Detect",
+        "kind": "weight",
+        "source": "Ultralytics",
+        "version": "yolo26n.pt，COCO 80 类",
+        "url": "https://docs.ultralytics.com/tasks/detect",
+        "routes": [
+          "direct",
+          "tune",
+          "fit"
+        ],
+        "requires": "optional",
+        "inputs": [
+          "image",
+          "micro",
+          "video"
+        ],
+        "family": [
+          "1.2.1.5"
+        ],
+        "needsMatch": true,
+        "why": "在匹配类别上快速得到位置框、类别和分数。可用本地框标注适配新目标。",
+        "check": "COCO 权重没有晶粒或专用缺陷类别。视频逐帧检测不能自动得到唯一对象数。",
+        "next": "先定边界和遮挡标注规则，检查开发集小目标漏检，锁定阈值后验收。",
+        "compute": "按实际分辨率测端到端时延。分块推断时核查跨块重复框。",
+        "license": "核对 Ultralytics 模型和代码的使用、分发及商业许可。"
+      },
+      {
+        "id": "detr",
+        "name": "DETR 目标检测",
+        "kind": "weight",
+        "source": "Meta / Facebook Research",
+        "version": "detr_resnet50，COCO 检测权重",
+        "url": "https://github.com/facebookresearch/detr",
+        "routes": [
+          "direct",
+          "tune"
+        ],
+        "requires": "optional",
+        "inputs": [
+          "image",
+          "micro"
+        ],
+        "family": [
+          "1.2.1.5"
+        ],
+        "needsMatch": true,
+        "why": "以对象查询预测一组目标框，可作为检测器对照。",
+        "check": "类别须匹配。密集颗粒数量可能超过查询数，显微图另找同域权重或用框标签适配。",
+        "next": "逐图统计真实对象数，按稀疏和密集视野分别核查召回率、计数误差。",
+        "compute": "原版实现须核对 PyTorch 与依赖版本，实测图像尺寸和推断速度。",
+        "license": "查 DETR 官方仓库、COCO 权重和数据许可。"
+      },
+      {
+        "id": "grounding-dino-count",
+        "name": "Grounding DINO 提示检测与计数",
+        "kind": "weight",
+        "source": "IDEA Research",
+        "version": "groundingdino_swint_ogc.pth",
+        "url": "https://github.com/IDEA-Research/GroundingDINO",
+        "routes": [
+          "context"
+        ],
+        "requires": "prompt",
+        "inputs": [
+          "image",
+          "micro"
+        ],
+        "family": [
+          "1.2.1.5"
+        ],
+        "needsMatch": true,
+        "why": "有文字描述时可先生成候选框，再按固定规则计数。",
+        "check": "开放词汇不能保证识别晶体、裂纹等专业目标。近义词与相邻视野可能重复计数。",
+        "next": "用正负例核对框与提示词，固定合并策略、分数阈值和边缘处理后再计数。",
+        "compute": "大图切块时保留原图坐标，检查目标跨块与显存。",
+        "license": "查 Grounding DINO 实现、权重及其文本编码器条款。"
+      }
+    ]
+  },
+  {
+    "id": "08",
+    "title": "通过文字描述找目标",
+    "inputs": [
+      "image",
+      "micro"
+    ],
+    "inputNodes": [
+      "1.1.1.3",
+      "1.1.1.2",
+      "1.1.1.7"
+    ],
+    "outputNodes": [
+      "1.1.2.6",
+      "1.1.2.8"
+    ],
+    "ask": "请给出能描述对象的短语、反例及目标的大致尺度。是否有材料领域的参考框？",
+    "metric": "按提示词核对定位召回、误检和空场景假阳性。预先固定框匹配阈值，保留未用于选词的测试视野。",
+    "example": "在显微图上试找针状颗粒，另以没有该形貌的视野检查误报。",
+    "candidates": [
+      {
+        "id": "grounding-dino",
+        "name": "Grounding DINO 开放词汇检测",
+        "kind": "weight",
+        "source": "IDEA Research",
+        "version": "groundingdino_swint_ogc.pth",
+        "url": "https://github.com/IDEA-Research/GroundingDINO",
+        "routes": [
+          "context"
+        ],
+        "requires": "prompt",
+        "inputs": [
+          "image",
+          "micro"
+        ],
+        "family": [
+          "1.2.1.5"
+        ],
+        "needsMatch": true,
+        "why": "将图像和文字短语配对，返回候选框及词语匹配分数。",
+        "check": "提示词可以换，专业域准确度仍要用当地样本核实。分数不代表可靠的物相鉴定。",
+        "next": "先试清晰的形貌描述，将目标框与人工标注匹配，固定文本和框阈值。",
+        "compute": "核实本地算子及设备兼容性，记录缩放前后的小目标尺寸。",
+        "license": "查 Grounding DINO 代码、检查点和文本编码器许可。"
+      },
+      {
+        "id": "yolo-world",
+        "name": "YOLO-World 自定义检测词表",
+        "kind": "weight",
+        "source": "Ultralytics / YOLO-World",
+        "version": "yolov8s-worldv2.pt",
+        "url": "https://docs.ultralytics.com/models/yolo-world",
+        "routes": [
+          "context",
+          "tune"
+        ],
+        "requires": "prompt",
+        "inputs": [
+          "image",
+          "micro"
+        ],
+        "family": [
+          "1.2.1.5"
+        ],
+        "needsMatch": true,
+        "why": "可把常用目标短语设成固定词表，重复检测多张图。",
+        "check": "换词表不会自动学会新的显微类别。形貌相近时需用同设备数据验证。",
+        "next": "先核对词表顺序和空白图误报。如召回不足，比较专用标注微调和固定词表。",
+        "compute": "测一次建立词表的开销与固定词表后的逐图时延。",
+        "license": "核对 Ultralytics 模型和代码的使用、分发及商业许可。"
+      }
+    ]
+  },
+  {
+    "id": "09",
+    "title": "逐个提取轮廓或跟踪对象",
+    "inputs": [
+      "image",
+      "micro",
+      "video"
+    ],
+    "inputNodes": [
+      "1.1.1.3"
+    ],
+    "outputNodes": [
+      "1.1.2.6",
+      "1.1.2.8"
+    ],
+    "ask": "想要独立对象的轮廓、整图逐像素分类，还是跨帧跟踪？能提供点、框或文字提示吗？",
+    "metric": "按用途核对实例掩膜 AP、像素 IoU 或跟踪 ID 切换。测尺寸还需核对标尺及与人工量测的偏差。",
+    "example": "自动找出显微图里的颗粒轮廓，逐个复核黏连与分裂，再将像素面积换算为实际面积。",
+    "candidates": [
+      {
+        "id": "sam2",
+        "name": "SAM 2 提示式分割与跟踪",
+        "kind": "weight",
+        "source": "Meta",
+        "version": "sam2.1_hiera_small.pt",
+        "url": "https://github.com/facebookresearch/sam2",
+        "routes": [
+          "context",
+          "tune"
+        ],
+        "requires": "prompt",
+        "inputs": [
+          "image",
+          "micro",
+          "video"
+        ],
+        "family": [
+          "1.2.1.5"
+        ],
+        "needsMatch": false,
+        "why": "用点或框指定对象，生成轮廓。视频可沿时间传播对象掩膜。",
+        "check": "轮廓没有自动鉴定物相的含义。显微图需核查尺度、弱边界和黏连，视频需查漂移。",
+        "next": "固定每个对象允许的提示次数，比较人工轮廓与预测，跟踪时检查遮挡后身份。",
+        "compute": "图像编码可复用，视频长度和对象数影响显存。",
+        "license": "核对 SAM 2 权重、代码和训练数据的使用条件。"
+      },
+      {
+        "id": "grounded-sam2",
+        "name": "文字自动找框并分割颗粒",
+        "kind": "pipeline",
+        "source": "IDEA Research / Meta",
+        "version": "Grounded SAM 2 本地示例，Grounding DINO + SAM 2",
+        "url": "https://github.com/IDEA-Research/Grounded-SAM-2",
+        "routes": [
+          "context"
+        ],
+        "requires": "prompt",
+        "inputs": [
+          "image",
+          "micro",
+          "video"
+        ],
+        "family": [
+          "1.2.1.5",
+          "1.2.1.11"
+        ],
+        "needsMatch": true,
+        "why": "只需描述目标，检测器自动提框，分割器逐框生成实例轮廓，可扩展到视频。",
+        "check": "通用权重在显微图上可能漏掉小颗粒。量测需先标定每像素的实际长度，缩放或裁片后恢复坐标。",
+        "next": "对同一视野分别检查漏框、重复掩膜、黏连和尺寸偏差。没有标定只报告像素单位。",
+        "compute": "本地示例需核对 CUDA 与检测算子，分开测两个阶段的显存和耗时。",
+        "license": "分别查 Grounding DINO、SAM 2 和组合代码的许可。",
+        "inputNodes": [
+          "1.1.1.3",
+          "1.1.1.2",
+          "1.1.1.7"
+        ]
+      },
+      {
+        "id": "yolo-segment",
+        "name": "YOLO Segment 实例分割",
+        "kind": "weight",
+        "source": "Ultralytics",
+        "version": "yolo26n-seg.pt，COCO 实例分割权重",
+        "url": "https://docs.ultralytics.com/tasks/segment",
+        "routes": [
+          "direct",
+          "tune",
+          "fit"
+        ],
+        "requires": "optional",
+        "inputs": [
+          "image",
+          "micro",
+          "video"
+        ],
+        "family": [
+          "1.2.1.5"
+        ],
+        "needsMatch": true,
+        "why": "已知类别可一次得到每个实例的掩膜、类别与框，不需逐个点选。",
+        "check": "普通检测权重没有分割输出。通用掩膜类别不能直接覆盖晶粒，视频逐帧掩膜也不提供跨帧身份。",
+        "next": "自定义对象准备实例轮廓标签，分开检查漏分、过分割和边界误差。",
+        "compute": "输出尺度影响掩膜精度和内存，按同一分辨率测速。",
+        "license": "核对 Ultralytics 模型和代码的使用、分发及商业许可。"
+      },
+      {
+        "id": "segformer",
+        "name": "SegFormer 语义分割",
+        "kind": "weight",
+        "source": "NVIDIA / Hugging Face",
+        "version": "nvidia/segformer-b1-finetuned-cityscapes-1024-1024",
+        "url": "https://huggingface.co/docs/transformers/tasks/semantic_segmentation",
+        "routes": [
+          "direct",
+          "tune"
+        ],
+        "requires": "optional",
+        "inputs": [
+          "image",
+          "micro"
+        ],
+        "family": [
+          "1.2.1.5"
+        ],
+        "needsMatch": true,
+        "why": "为每个像素分配类别，适用于区域占比或整体分区。",
+        "check": "该示例权重面向街景。材料物相需专用权重或像素标签，语义图不会自动区分相邻同类颗粒。",
+        "next": "先统一标签表和忽略区域，按类比较 IoU，并核对恢复到原图尺度后的面积分数。",
+        "compute": "高分辨率优先检查切块接缝和推断内存。",
+        "license": "查 NVIDIA 模型卡、Cityscapes 数据条款和实际用途限制。"
+      },
+      {
+        "id": "gdcount",
+        "name": "GDCount 显微晶粒轮廓",
+        "kind": "pipeline",
+        "source": "GDCount 项目",
+        "version": "seg_model.keras，U-Net 与 SAM",
+        "url": "https://github.com/gdmaf/GDCount",
+        "routes": [
+          "direct"
+        ],
+        "requires": "optional",
+        "inputs": [
+          "micro"
+        ],
+        "family": [
+          "1.2.1.5",
+          "1.2.1.11"
+        ],
+        "needsMatch": true,
+        "why": "对近等轴的 SEM 晶粒或颗粒，可试用已有分割与轮廓细化流程。",
+        "check": "针状、片状和棒状超出主要训练形貌。无标尺或元数据时不能给出物理粒径。",
+        "next": "校验像素尺度，用手工轮廓对照尺寸分布，报告漏检和接触边界颗粒的处理。",
+        "compute": "核对桌面运行环境、U-Net 与 SAM 的内存及设备支持。",
+        "license": "查 GDCount、分割权重与 SAM 各自的许可。"
+      }
+    ]
+  },
+  {
+    "id": "10",
+    "title": "图文匹配或图像特征提取",
+    "inputs": [
+      "image",
+      "micro",
+      "mixed"
+    ],
+    "inputNodes": [
+      "1.1.1.3"
+    ],
+    "outputNodes": [
+      "1.1.2.3",
+      "1.1.2.5"
+    ],
+    "ask": "要匹配候选描述、查相似图片，还是导出特征训练预测器？",
+    "metric": "检索报告 Recall@k，分类报告宏平均 F1。按试样去重，检验是否只认仪器背景或比例尺。",
+    "example": "给出晶形描述寻找相符图片，或按显微形貌查找相似样品。",
+    "candidates": [
+      {
+        "id": "clip-vision",
+        "name": "CLIP 图文匹配",
+        "kind": "weight",
+        "source": "OpenAI",
+        "version": "ViT-B/32",
+        "url": "https://github.com/openai/CLIP",
+        "routes": [
+          "context"
+        ],
+        "requires": "prompt",
+        "inputs": [
+          "image",
+          "micro",
+          "mixed"
+        ],
+        "family": [
+          "1.2.1.5"
+        ],
+        "needsMatch": true,
+        "why": "给定图像与候选短语，比较匹配分数和排名。",
+        "check": "专业形貌需验证。候选词变化会改变相对分数，不能作为已校准概率或化学鉴定。",
+        "next": "固定候选文本，在独立图像上核对正确项排名，并加入难分的相似描述。",
+        "compute": "批量使用时可缓存文本向量，图像与文字须用同一套权重。",
+        "license": "查 OpenAI CLIP 模型卡中的使用范围及仓库许可。",
+        "inputNodes": [
+          "1.1.1.3",
+          "1.1.1.2",
+          "1.1.1.7"
+        ],
+        "outputNodes": [
+          "1.1.2.3"
+        ]
+      },
+      {
+        "id": "dinov2",
+        "name": "DINOv2 图像表征",
+        "kind": "backbone",
+        "source": "Meta",
+        "version": "dinov2_vits14",
+        "url": "https://github.com/facebookresearch/dinov2",
+        "routes": [
+          "direct",
+          "head"
+        ],
+        "requires": "optional",
+        "inputs": [
+          "image",
+          "micro"
+        ],
+        "family": [
+          "1.2.1.5"
+        ],
+        "needsMatch": false,
+        "why": "可直接提取图像向量。有自有类别标签时，可冻结编码器训练分类头。",
+        "check": "基础权重不输出自定义类别，不能直接做文字检索。显微图应验证特征是否保留目标尺度。",
+        "next": "比较冻结特征的线性分类器与简单手工特征，用不同批次试样验证。",
+        "compute": "批量提取可离线缓存，记录图像裁片、向量维数和归一化方式。",
+        "license": "查 DINOv2 仓库及所选骨干权重的许可。",
+        "outputNodes": [
+          "1.1.2.5"
+        ]
+      },
+      {
+        "id": "dinov2-search",
+        "name": "DINOv2 以图搜图",
+        "kind": "pipeline",
+        "source": "Meta / 用户参考图库",
+        "version": "dinov2_vits14 + 本地图像向量近邻检索",
+        "url": "https://github.com/facebookresearch/dinov2",
+        "routes": [
+          "context"
+        ],
+        "requires": "library",
+        "inputs": [
+          "image",
+          "micro"
+        ],
+        "family": [
+          "1.2.1.5",
+          "1.2.1.4"
+        ],
+        "needsMatch": false,
+        "why": "固定视觉编码器，检索用户参考库里相似的样品图片。",
+        "check": "需要维护已知参考图库。要评价新样品检索时，排除同一对象的重复拍摄或近重复裁片。",
+        "next": "建库时保存样品编号，按归一化向量的余弦相似度排序，盲评前 k 项。",
+        "compute": "估计向量库内存和查询时延，模型更换后重建索引。",
+        "license": "查编码器权重许可和自有图库使用权限。",
+        "outputNodes": [
+          "1.1.2.3"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "11",
+    "title": "缺陷和异常定位",
+    "inputs": [
+      "image",
+      "micro"
+    ],
+    "inputNodes": [
+      "1.1.1.3"
+    ],
+    "outputNodes": [
+      "1.1.2.3",
+      "1.1.2.8"
+    ],
+    "ask": "已有代表正常状态的图片吗？目标是筛出异常图片，还是标出异常区域？",
+    "metric": "按工况报告误报与漏报，在有缺陷标注的独立样本上评价定位。只有正常样本时无法估计缺陷漏报率。",
+    "example": "用同设备的合格表面图建库，找出可疑划痕区域并复核。",
+    "candidates": [
+      {
+        "id": "patchcore",
+        "name": "PatchCore 异常检测",
+        "kind": "pipeline",
+        "source": "Anomalib",
+        "version": "wide_resnet50_2，layer2 和 layer3 特征",
+        "url": "https://anomalib.readthedocs.io/en/latest/markdown/guides/reference/models/image/patchcore.html",
+        "routes": [
+          "context"
+        ],
+        "requires": "normal",
+        "inputs": [
+          "image",
+          "micro"
+        ],
+        "family": [
+          "1.2.1.5",
+          "1.2.1.4"
+        ],
+        "needsMatch": false,
+        "why": "固定预训练特征，用正常样本建立局部特征库，报告异常分数及位置热图。",
+        "check": "仍需本地正常样本，换设备、光照或工况可能产生大量误报。热图不等同于缺陷类型或精确轮廓。",
+        "next": "将正常建库图、阈值开发图和最终测试图分开，测试中包括代表性缺陷。",
+        "compute": "记录特征子采样率、近邻库大小、检索时延与内存。",
+        "license": "查 Anomalib、实际骨干预训练权重和生产图像权限。"
+      }
+    ]
+  },
+  {
+    "id": "12",
+    "title": "识别图片中的文字",
+    "inputs": [
+      "image",
+      "micro"
+    ],
+    "inputNodes": [
+      "1.1.1.3"
+    ],
+    "outputNodes": [
+      "1.1.2.6",
+      "1.1.2.8"
+    ],
+    "ask": "图中有哪些语言、单位、上下标或特殊符号？是否要保留每段文字的位置？",
+    "metric": "分别核对文字框召回率、字符错误率和关键数值字段的完整匹配率。",
+    "example": "把仪器截图上的数值和单位转写为可复核文本，保留原图坐标。",
+    "candidates": [
+      {
+        "id": "pp-ocr",
+        "name": "PaddleOCR 文字检测与识别",
+        "kind": "pipeline",
+        "source": "PaddlePaddle",
+        "version": "PP-OCRv5_mobile_det + PP-OCRv5_mobile_rec",
+        "url": "https://www.paddleocr.ai/main/en/version3.x/pipeline_usage/OCR.html",
+        "routes": [
+          "direct"
+        ],
+        "requires": "optional",
+        "inputs": [
+          "image",
+          "micro"
+        ],
+        "family": [
+          "1.2.1.5",
+          "1.2.1.11"
+        ],
+        "needsMatch": true,
+        "why": "先检测文字区域，再输出文本与分数。可试用于中英文图表或仪器读数。",
+        "check": "识别语言、字符集与分辨率须匹配。公式、上下标、符号正负和小数点需单独复核，不能自动等同于表格结构。",
+        "next": "用手工逐字段转写的独立截图对照，低置信度或单位异常的结果人工复核。",
+        "compute": "检查方向校正和缩放，分别记录检测与识别时延。",
+        "license": "核对 PaddleOCR 软件、模型权重和具体字符库的许可。"
+      }
+    ]
+  },
+  {
+    "id": "13",
+    "title": "原子分辨显微图分析",
+    "inputs": [
+      "micro"
+    ],
+    "inputNodes": [
+      "1.1.1.3"
+    ],
+    "outputNodes": [
+      "1.1.2.2",
+      "1.1.2.6",
+      "1.1.2.8"
+    ],
+    "ask": "材料和成像模式是什么？是否为原子分辨 STEM，像素尺寸与原始图像缩放是否已知？",
+    "metric": "用独立人工标注匹配峰位，给出匹配容差、定位误差、检出率和误检率。相邻裁片按原视野分组。",
+    "example": "在原子分辨 STEM 图上定位原子柱，核对晶格尺度与峰位。",
+    "candidates": [
+      {
+        "id": "atomai-graphene",
+        "name": "AtomAI 石墨烯原子定位",
+        "kind": "weight",
+        "source": "pycroscopy / AtomAI",
+        "version": "G_MD，模拟石墨烯图训练的分割权重",
+        "url": "https://github.com/pycroscopy/atomai/releases",
+        "routes": [
+          "direct"
+        ],
+        "requires": "optional",
+        "inputs": [
+          "micro"
+        ],
+        "family": [
+          "1.2.1.5"
+        ],
+        "needsMatch": true,
+        "why": "对相近石墨烯 STEM 视野，可从分割响应提取候选原子位置。",
+        "check": "检查每埃像素数、对比度、表面污染和模拟到实验的偏差，不能直接套到任意原子像或 SEM 图。",
+        "next": "先在已标定的实验图上匹配人工峰位，再检查噪声、边缘和缺陷附近的错漏。",
+        "compute": "切块需保留缩放与坐标映射，核实官方检查点是否仍可获取。",
+        "license": "核对 AtomAI 发布页、G_MD 检查点和原数据使用约定。"
+      },
+      {
+        "id": "atomai-bfo",
+        "name": "AtomAI BFO 类原子定位",
+        "kind": "weight",
+        "source": "pycroscopy / AtomAI",
+        "version": "BFO，BFO 类实验数据训练的分割权重",
+        "url": "https://github.com/pycroscopy/atomai/blob/master/atomai/models/loaders.py",
+        "routes": [
+          "direct"
+        ],
+        "requires": "optional",
+        "inputs": [
+          "micro"
+        ],
+        "family": [
+          "1.2.1.5"
+        ],
+        "needsMatch": true,
+        "why": "适用于与训练体系、投影及成像条件相近的 BFO 类 STEM 图。",
+        "check": "不同投影、采样尺度和信号对比会改变峰位区分度。不能仅凭亮点确认元素种类。",
+        "next": "按项目示例核对像素与 Å 的换算，用独立视野报告漏峰和定位偏差。",
+        "compute": "核对数据加载器与权重版本，必要时分块并消除接缝重复点。",
+        "license": "查 AtomAI 代码与 BFO 权重的独立使用和发布条件。"
+      }
+    ]
+  },
+  {
+    "id": "14",
+    "title": "从文字生成图像",
+    "inputs": [
+      "text"
+    ],
+    "inputNodes": [
+      "1.1.1.2"
+    ],
+    "outputNodes": [
+      "1.1.2.6"
+    ],
+    "ask": "目标是概念示意、风格草图还是定量绘图？需要保留哪些视觉要素？",
+    "metric": "固定提示和随机种子集合，按内容符合度、结构错误率和生成成本评价。示意图明确标注生成性质。",
+    "example": "根据文字生成材料应用场景草图。晶体坐标或实验曲线另用真实数据绘制。",
+    "candidates": [
+      {
+        "id": "sdxl",
+        "name": "Stable Diffusion XL 文生图",
+        "kind": "weight",
+        "source": "Stability AI",
+        "version": "stabilityai/stable-diffusion-xl-base-1.0",
+        "url": "https://huggingface.co/stabilityai/stable-diffusion-xl-base-1.0",
+        "routes": [
+          "context"
+        ],
+        "requires": "prompt",
+        "inputs": [
+          "text"
+        ],
+        "family": [
+          "1.2.1.5"
+        ],
+        "needsMatch": false,
+        "why": "用文本提示生成候选示意图，基础权重可独立运行。",
+        "check": "不能保证晶体结构、计量关系或图中文字准确，不可作为实验观测或定量数据。",
+        "next": "保存模型版本、提示、种子与采样参数，抽查结构细节并标明生成来源。",
+        "compute": "先按目标分辨率测显存和出图时间，显存不足可评估分块或卸载。",
+        "license": "查该权重模型卡的许可、用途限制和图像发布要求。"
+      }
+    ]
+  }
+]

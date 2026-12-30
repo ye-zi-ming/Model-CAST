@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Model-CAST · 模型开发导航</title>
+  <meta name="description" content="从科研问题出发，比较现成模型、微调和自主设计，规划训练与独立验证。可直接试用，也可下载单文件离线使用。">
+  <meta name="theme-color" content="#113d41">
+  <link rel="icon" href="./assets/mark.svg">
+  <link rel="stylesheet" href="./home.css">
+  <script defer src="./home.js"></script>
+</head>
+<body>
+  <header class="wrap">
+    <a class="logo" href="./"><img src="./assets/mark.svg" alt="" width="36" height="36">Model-CAST</a>
+    <nav aria-label="站点导航">
+      <a href="#guide">操作指南</a>
+      <a class="hide-small" href="./Model-CAST.html#branch/library">候选模型库</a>
+      <a class="git" href="https://github.com/ye-zi-ming/Model-CAST">GitHub <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+  <main>
+    <div class="hero wrap">
+      <section class="intro">
+        <div class="kicker">Model-CAST <span></span> 模型开发导航</div>
+        <h1>从一个问题，<br>到一份<span>建模方案</span>。</h1>
+        <p>从手头的数据和目标出发，比较直接复用、微调和自主训练的方案，在实验前定好验收标准。</p>
+        <div class="actions" id="download">
+          <a class="button start" href="./Model-CAST.html">开始使用 <span aria-hidden="true">→</span></a>
+          <a class="button offline" download="Model-CAST.html" href="./Model-CAST.html"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 2v11m-4-4 4 4 4-4M3 14v3h14v-3"/></svg> 下载离线版</a>
+        </div>
+        <div class="note">免登录　·　方案保存在当前浏览器　·　训练在外部完成</div>
+      </section>
+      <section class="demo" aria-label="切换示例，比较不同任务的候选模型">
+        <div class="demo-head"><span>路线预览</span><div class="switch" role="group" aria-label="示例任务">
+          <button aria-pressed="true" data-example="0">显微图像</button>
+          <button aria-pressed="false" data-example="1">实验表格</button>
+          <button aria-pressed="false" data-example="2">晶体结构</button>
+        </div></div>
+        <div class="plot" aria-live="polite" aria-atomic="true">
+          <div class="sample">
+            <svg viewBox="0 0 132 100" fill="none" aria-hidden="true">
+              <g stroke="#8edac9" stroke-width="1.5" stroke-linejoin="round">
+                <path d="M6 32 18 12 38 7 56 27 31 48 12 46ZM38 7 77 6 86 21 78 34 56 27M77 6 108 10 124 29 111 44 94 43 78 34M111 44 125 58 125 77 106 91 87 75 94 52 94 43M12 46 5 69 28 91 47 72 31 48M28 91 61 94 69 79 47 72M61 94 106 91M69 79 87 75"/>
+                <path d="M31 48 56 27 78 34 94 52 87 75 69 79 47 72Z" fill="#efb26c" fill-opacity=".16" stroke="#ffc27c" stroke-width="2"/>
+                <path d="m38 51 48 7m-47-10-1 6m49 1-1 6" stroke="#ffd697" stroke-width="2"/>
+              </g>
+            </svg>
+            <svg viewBox="0 0 132 100" fill="none" aria-hidden="true" hidden>
+              <g stroke="#8edac9" stroke-width="1.5"><rect x="6" y="9" width="120" height="82" rx="6"/><path d="M6 27h120M6 43h120M6 59h120M6 75h120M34 9v82M63 9v82M92 9v82"/><path d="M14 18h12m16 0h12m18 0h12M15 35h10m20 0h4m23 0h12M15 51h5m24 0h10m18 0h6M16 67h9m19 0h5m23 0h11M15 83h4m24 0h9m22 0h8" stroke-width="3"/></g>
+              <path d="M99 35h15m-15 16h20m-20 16h7m-7 16h19" stroke="#ffc27c" stroke-width="5"/>
+            </svg>
+            <svg viewBox="0 0 132 100" fill="none" aria-hidden="true" hidden>
+              <path d="M15 35 56 8 115 20 74 47ZM15 35v43l59 14V47m0 45 41-27V20" stroke="#8edac9" stroke-width="1.7"/>
+              <path d="M56 8v44l59 13M15 78l41-26" stroke="#8edac9" stroke-dasharray="4 3"/>
+              <path d="M15 35 65 50 115 20M65 50l9 42M65 50 56 8m9 42L15 78" stroke="#ffc27c" stroke-width="1.6"/>
+              <g fill="#98ebd4"><circle cx="15" cy="35" r="5"/><circle cx="56" cy="8" r="5"/><circle cx="115" cy="20" r="5"/><circle cx="74" cy="47" r="5"/><circle cx="15" cy="78" r="5"/><circle cx="74" cy="92" r="5"/><circle cx="115" cy="65" r="5"/></g><circle cx="65" cy="50" r="8" fill="#ffc27c"/>
+            </svg>
+            <h2>显微图测粒径</h2>
+          </div>
+          <svg class="links" viewBox="0 0 80 240" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0 120H80 M20 120C50 120 30 40 70 40H80 M20 120C50 120 30 200 70 200H80" fill="none" stroke="#699e99" stroke-width="1.5"/>
+            <circle cx="20" cy="120" r="4.5" fill="#ffc27c"/>
+          </svg>
+          <ul><li><b>Grounding DINO + SAM 2</b><span>用文字定位并分割</span></li><li><b>SAM 2</b><span>给出点或框，提取轮廓</span></li><li><b>YOLO Segment</b><span>用已有轮廓标注微调</span></li></ul>
+        </div>
+        <div class="demo-caption"><span>验收重点</span><p>标定像素尺寸，按试样检查漏检和粒径误差。</p></div>
+      </section>
+    </div>
+    <div class="scale wrap" aria-label="项目规模">
+      <a href="./Model-CAST.html#map"><b>325</b> 导航节点 <span>↗</span></a>
+      <a href="./Model-CAST.html#branch/library"><b>24</b> 类任务 <span>↗</span></a>
+      <a href="./Model-CAST.html#branch/library"><b>58</b> 条目录记录 <span>↗</span></a>
+      <a href="./Model-CAST.html#branch/recommend"><b>6</b> 条建模路线 <span>↗</span></a>
+    </div>
+    <section id="guide" class="wrap section">
+      <div class="kicker">操作指南 <span></span> 显微图测粒径</div>
+      <h2>第一次用，跟着示例走一遍</h2>
+      <div class="walk">
+        <div class="steps" role="group" aria-label="选择步骤查看操作界面">
+          <button aria-pressed="true" data-step="task"><span>01</span><strong>试填任务卡</strong><small>在空白任务卡点「显微图测粒径」。示例中的 50 个标注样本是假设值，做自己的项目时请改成实际数量。</small></button>
+          <button aria-pressed="false" data-step="compare"><span>02</span><strong>比较候选模型</strong><small>点「比较并选择路线」，查看每个候选的来源和限制。选「文字自动找框并分割颗粒」，点「采用此方案」。</small></button>
+          <button aria-pressed="false" data-step="settings"><span>03</span><strong>定好测量和验收规则</strong><small>记录标尺和粒径定义。到「判据计划」预先约定按试样留出的误差上限，再到外部环境试跑。</small></button>
+          <button aria-pressed="false" data-step="export"><span>04</span><strong>记录结果，导出清单</strong><small>把独立测试的结果填入「验收记录」。在「方案清单」下载文字或打印为 PDF。还没做实验也可导出草稿。</small></button>
+        </div>
+        <figure>
+          <div class="shot-header"><span></span><span></span><span></span><b>Model-CAST</b></div>
+          <a class="preview" href="./assets/task.png" target="_blank" rel="noopener"><img src="./assets/task.png" alt="任务卡中的试填示例，点击放大"></a>
+          <figcaption aria-live="polite"><span>01　试填任务卡</span><a href="./assets/task.png" target="_blank" rel="noopener">查看大图 ↗</a></figcaption>
+        </figure>
+      </div>
+      <a class="guide-link" href="./Model-CAST.html#branch/help">打开应用内的分步指南 →</a>
+    </section>
+    <section class="questions">
+      <div class="wrap qa">
+        <div><div class="kicker">使用须知</div><h2>常见问题</h2></div>
+        <div>
+          <details open><summary>需要先学会写代码吗？</summary><p>选型和制定方案都在浏览器完成。Model-CAST 会根据选项筛选候选、提示需要记录的参数，帮助核对实测值。下载权重、推断、微调和训练需要另用代码或模型工具完成。</p></details>
+          <details><summary>目录中的 58 条记录都能直接用吗？</summary><p>目录包含 53 条外部方案和 5 条需自行实现的训练案例。同一模型可以用于不同任务。实际使用前，请核对具体版本、适用范围、许可和硬件要求。只有在自己的独立数据上验证后，才能判断是否合用。</p></details>
+          <details><summary>什么时候应该自己设计模型？</summary><p>如果现成模型、简单基线和微调都无法满足预设要求，或研究问题本身涉及架构创新，可在「模型推荐」页选择「自主设计」。先说明想解决的局限，再安排同条件对照和消融实验。缺少标注时也可以先补数据。</p></details>
+          <details><summary>如何保存方案和离线使用？</summary><p>下载单文件 HTML 后用浏览器打开。导航使用本地存储，不会主动上传你填写的表单。线上与离线记录不会自动同步。换浏览器、清理缓存或移动文件前，请先导出清单。请勿填写密钥或机密信息。</p></details>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap"><a class="logo" href="./"><img src="./assets/mark.svg" alt="" width="30" height="30">Model-CAST</a><a href="https://github.com/ye-zi-ming/Model-CAST/issues">反馈问题 ↗</a><a href="./Model-CAST.html">打开导航 →</a></footer>
+</body>
+</html>

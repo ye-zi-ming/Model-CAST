@@ -1,0 +1,61 @@
+/* Controls inside a question or a selected branch. */
+.branch-option { flex:1 1 auto; min-width:0; overflow-wrap:anywhere; }
+.branch-group-note { font-size:.82rem; color:#526973; font-weight:500; margin-inline-start:.7rem; }
+.choice-group .choice-row { gap:.65rem; padding:.7rem .35rem; }
+.choice-group .choice-row.branch-picked { background:#ecf6f3; }
+.choice-row .branch-option > details > summary { padding:.2rem 0; }
+.branch-picked .branch-option > details > summary { color:#164e48; font-weight:600; }
+#branch-page .choice-row > button:disabled { background:#f3f6f8; color:#5e6b71; border-color:#d8dee0; cursor:not-allowed; }
+.choice-row > input[type=checkbox], .branch-sibling input[type=checkbox], .branch-methods input[type=checkbox], .branch-axes input[type=checkbox] {
+  width:1.05rem; height:1.05rem; accent-color:#196958; flex:none; cursor:pointer; margin:0;
+}
+.choice-row > input[type=checkbox] { margin-top:.44rem; }
+.branch-refs { margin:.44rem 0; font-size:.88rem; }
+.branch-refs summary, .branch-siblings summary { cursor:pointer; color:#275e77; width:fit-content; }
+.branch-refs a { display:block; margin-top:.32rem; overflow-wrap:anywhere; }
+.branch-option .branch-reason, .branch-reason { color:#805118; font-size:.9rem; }
+.branch-review-link { margin:.4rem 0 .55rem; }
+.branch-actions { display:flex; flex-wrap:wrap; align-items:center; gap:.35rem; margin-top:.6rem; }
+.branch-siblings { margin:.5rem 0 1rem; }
+.branch-siblings[open] { border:1px solid var(--line); border-radius:.45rem; padding:.6rem .9rem; }
+.branch-siblings summary { font-size:.93rem; }
+.branch-sibling { display:flex; align-items:center; column-gap:.65rem; flex-wrap:wrap; padding:.36rem 0; }
+.branch-sibling label { cursor:pointer; min-width:0; flex:1 1 7rem; }
+.branch-sibling .branch-reason { flex-basis:100%; margin:.2rem 0 0 1.7rem; }
+.branch-fields { border-top:1px solid var(--line); margin-top:1rem; padding-top:.9rem; }
+.branch-fields h3 { font-size:1.07rem; }
+.branch-fields > label { display:block; font-weight:550; margin:.7rem 0 .26rem; }
+.branch-fields textarea, .e-card textarea { vertical-align:top; }
+.branch-fields textarea::placeholder, .e-card textarea::placeholder { color:#657980; opacity:1; }
+.branch-fields textarea:focus-visible, .e-card textarea:focus-visible,
+.branch-fields select:focus-visible, .e-card select:focus-visible { outline:2px solid #2670a8; outline-offset:2px; }
+.branch-methods, .branch-axes { margin:.85rem 0 0; border:1px solid var(--line); border-radius:.45rem; padding:.4rem .75rem .6rem; min-width:0; }
+.branch-methods legend, .branch-axes legend { padding:0 .22rem; max-width:100%; font-weight:550; }
+.e-card .branch-methods label, .e-card .branch-axes label {
+  cursor:pointer; display:inline-flex; align-items:center; gap:.42rem; font-weight:400; padding:.25rem 0; margin:.08rem 1.1rem .08rem 0;
+}
+.e-card .branch-methods label:has(:checked) { color:#0c6456; font-weight:550; }
+.e-card .branch-suggestions { margin:.8rem 0; padding:.45rem .7rem; background:#edf5f8; border-radius:.4rem; }
+.branch-suggestions > div { display:flex; gap:.85rem; justify-content:space-between; align-items:baseline; }
+.branch-suggestions > div + div { border-top:1px solid #d7e4ea; margin-top:.4rem; padding-top:.4rem; }
+.branch-suggestions button { flex:none; }
+.e-card .step, .e-card .method-detail, .branch-suggestions p { overflow-wrap:anywhere; }
+.e-card .step summary { cursor:pointer; }
+.e-card [id^=step-] { scroll-margin-block-start:1rem; }
+.branch-bottom { flex-wrap:wrap; }
+.branch-open-items { display:flex; align-items:baseline; flex-wrap:wrap; gap:.35rem 1rem; flex-basis:100%; font-size:.92rem; background:#f2f7f6; padding:.65rem .8rem; border-radius:.4rem; }
+.branch-open-items > span:first-child { flex-basis:100%; }
+#custom-network { border:1px solid #ccdeda; padding:.75rem 1rem; border-radius:.5rem; background:#f8fbfa; }
+#custom-network > summary { font-size:1.05rem; font-weight:650; color:#10594e; }
+#custom-network summary { cursor:pointer; }
+#custom-network p { margin:.55rem 0; }
+.branch-network-example { font-size:.92rem; color:#305664; }
+.branch-network-example summary { color:#075f58; }
+@media(max-width:620px) {
+  .branch-group-note { display:block; margin:.16rem 0; }
+  .choice-group .choice-row { gap:.42rem; padding:.62rem .12rem; }
+  #branch-page .choice-row > button { padding-inline:.4rem; font-size:.87rem; }
+  .e-card .method-detail { padding:.45rem; }
+  .e-card .step { padding-inline-start:.35rem; }
+  .branch-suggestions > div { flex-wrap:wrap; gap:.2rem; }
+}

@@ -1,0 +1,650 @@
+[
+  {
+    "id": "01",
+    "title": "短评情感与文本分类",
+    "inputs": [
+      "text"
+    ],
+    "inputNodes": [
+      "1.1.1.2"
+    ],
+    "outputNodes": [
+      "1.1.2.1"
+    ],
+    "ask": "语种、来源和标签分别是什么？是好评与差评，还是自定义科研类别？",
+    "metric": "固定类别含义和判别阈值，按来源留出并报告各类召回率和宏平均 F1。",
+    "example": "区分英文影评的正面与负面情绪。",
+    "candidates": [
+      {
+        "id": "distilbert-sst2",
+        "name": "DistilBERT 英文情感分类",
+        "kind": "weight",
+        "source": "Hugging Face DistilBERT",
+        "version": "distilbert-base-uncased-finetuned-sst-2-english",
+        "url": "https://huggingface.co/distilbert/distilbert-base-uncased-finetuned-sst-2-english",
+        "routes": [
+          "direct",
+          "tune"
+        ],
+        "requires": "optional",
+        "why": "已针对英文正负情感训练，可先给英文短评分两类。",
+        "check": "不覆盖中性、中文或自定义标签。跨来源须另测。",
+        "next": "用独立标注短评核对正负映射、否定句和反讽。",
+        "compute": "短句可先在 CPU 测时，检查长文截断。",
+        "license": "按模型卡核对权重许可和数据使用范围。",
+        "inputs": [
+          "text"
+        ],
+        "family": [
+          "1.2.1.5"
+        ],
+        "needsMatch": true
+      },
+      {
+        "id": "roberta-jd-zh",
+        "name": "中文电商评论情感分类",
+        "kind": "weight",
+        "source": "UER",
+        "version": "roberta-base-finetuned-jd-binary-chinese",
+        "url": "https://huggingface.co/uer/roberta-base-finetuned-jd-binary-chinese",
+        "routes": [
+          "direct",
+          "tune"
+        ],
+        "requires": "optional",
+        "why": "已有中文京东评论二分类权重，适合先试中文商品评价。",
+        "check": "标签来自商品评论，不宜直接解释科研结论的倾向性。",
+        "next": "核实类别编号，在目标来源抽样检查中性与混合评价。",
+        "compute": "下载配套分词器，按句长与批量测显存。",
+        "license": "核对 UER 模型卡、底座与评论数据条款。",
+        "inputs": [
+          "text"
+        ],
+        "family": [
+          "1.2.1.5"
+        ],
+        "needsMatch": true
+      },
+      {
+        "id": "bert-zh",
+        "name": "中文 BERT",
+        "kind": "backbone",
+        "source": "Google",
+        "version": "bert-base-chinese",
+        "url": "https://huggingface.co/google-bert/bert-base-chinese",
+        "routes": [
+          "head",
+          "tune"
+        ],
+        "requires": "optional",
+        "why": "复用中文文本表示，为自定义标签训练分类头。",
+        "check": "基础权重用于掩码建模，不能直接输出自定义类别。",
+        "next": "准备标注文本，先冻结编码器训练分类头，再比较微调。",
+        "compute": "缓存向量可减少重复计算，微调另估显存。",
+        "license": "按 Google 模型卡核对权重许可。",
+        "inputs": [
+          "text"
+        ],
+        "family": [
+          "1.2.1.5"
+        ],
+        "needsMatch": false
+      },
+      {
+        "id": "scibert",
+        "name": "SciBERT",
+        "kind": "backbone",
+        "source": "Allen Institute for AI",
+        "version": "scibert_scivocab_uncased",
+        "url": "https://huggingface.co/allenai/scibert_scivocab_uncased",
+        "routes": [
+          "head",
+          "tune"
+        ],
+        "requires": "optional",
+        "why": "适合用英语科技论文表示训练自定义领域分类器。",
+        "check": "科学文本预训练不自带课题组的标签。需核对大小写归一化对化学式的影响。",
+        "next": "按论文或研究组隔离数据，比较通用编码器和领域编码器。",
+        "compute": "长论文须分段并记录汇总方式。",
+        "license": "核对 AI2 模型卡及论文数据的使用条件。",
+        "inputs": [
+          "text"
+        ],
+        "family": [
+          "1.2.1.5"
+        ],
+        "needsMatch": false
+      }
+    ]
+  },
+  {
+    "id": "02",
+    "title": "文本摘要、问答与字段提取",
+    "inputs": [
+      "text"
+    ],
+    "inputNodes": [
+      "1.1.1.2"
+    ],
+    "outputNodes": [
+      "1.1.2.6"
+    ],
+    "ask": "需要摘要、带出处的问答还是指定字段？能否将原文发送至外部服务？",
+    "metric": "按任务核对事实和出处、字段准确率、缺失率、单位及无法作答的情况。",
+    "example": "从论文段落提取温度、压力、单位和原始证据。",
+    "candidates": [
+      {
+        "id": "qwen-instruct",
+        "name": "Qwen2.5 本地指令模型",
+        "kind": "weight",
+        "source": "Qwen",
+        "version": "Qwen2.5-7B-Instruct",
+        "url": "https://huggingface.co/Qwen/Qwen2.5-7B-Instruct",
+        "routes": [
+          "context",
+          "tune"
+        ],
+        "requires": "prompt",
+        "why": "按指令做摘要、问答或结构化抽取。准备权重与运行环境后可在本机推断。",
+        "check": "任务所需事实应有原文依据，模型可能补写缺失信息。",
+        "next": "固定提示模板与输出字段，对照人工答案检查缺失项和引用。",
+        "compute": "内存受精度、输入长度和并发影响，先用短样本测峰值。",
+        "license": "核对所选 Qwen 权重和推理框架条款。",
+        "inputs": [
+          "text"
+        ],
+        "family": [
+          "1.2.1.5"
+        ],
+        "needsMatch": false
+      },
+      {
+        "id": "qwen-api",
+        "name": "通义千问托管 API",
+        "kind": "service",
+        "source": "阿里云百炼",
+        "version": "文本生成接口，记录实际调用的模型 ID 与版本",
+        "url": "https://help.aliyun.com/zh/model-studio/use-qwen-by-calling-api",
+        "routes": [
+          "context"
+        ],
+        "requires": "prompt",
+        "why": "经网络调用托管指令模型，适合允许外发且不便部署本地权重的任务。",
+        "check": "必须联网并有访问权限。禁止外传的原文不能用于本方案。",
+        "next": "用允许上传的样例核对质量、计费、延迟与版本稳定性。",
+        "compute": "需可用网络与服务配额，禁止在记录中填写密钥。",
+        "license": "核对服务条款、数据处理政策和机构授权。",
+        "inputs": [
+          "text"
+        ],
+        "family": [
+          "1.2.1.5"
+        ],
+        "needsMatch": false
+      }
+    ]
+  },
+  {
+    "id": "03",
+    "title": "语义检索与结果重排",
+    "inputs": [
+      "text"
+    ],
+    "inputNodes": [
+      "1.1.1.2"
+    ],
+    "outputNodes": [
+      "1.1.2.3"
+    ],
+    "ask": "是否已有可检索文档？需要召回相关段落，还是重新排列已有候选？",
+    "metric": "用人工相关性标注检查前 k 条召回率与 NDCG，另报查询延迟。",
+    "example": "从实验笔记中检索与孔道活化条件有关的段落。",
+    "candidates": [
+      {
+        "id": "bge-m3",
+        "name": "BGE-M3 语义检索",
+        "kind": "weight",
+        "source": "北京智源人工智能研究院",
+        "version": "BAAI/bge-m3",
+        "url": "https://huggingface.co/BAAI/bge-m3",
+        "routes": [
+          "context"
+        ],
+        "requires": "library",
+        "why": "支持多语种检索，可为自有文献库建立向量索引。",
+        "check": "先确定切分粒度、查询语言与文献库权限。向量相似不保证事实一致。",
+        "next": "固定文档和索引版本，比较关键词与向量召回结果。",
+        "compute": "预估文档索引空间和批量编码显存。",
+        "license": "核对 BGE-M3 模型许可和建库资料授权。",
+        "inputs": [
+          "text"
+        ],
+        "family": [
+          "1.2.1.5"
+        ],
+        "needsMatch": false
+      },
+      {
+        "id": "bge-reranker",
+        "name": "BGE 重排器",
+        "kind": "weight",
+        "source": "北京智源人工智能研究院",
+        "version": "BAAI/bge-reranker-v2-m3",
+        "url": "https://huggingface.co/BAAI/bge-reranker-v2-m3",
+        "routes": [
+          "context"
+        ],
+        "requires": "library",
+        "why": "给定查询和候选段落，逐对评分重排。",
+        "check": "需要先取得候选。初步召回漏掉的文献无法靠重排恢复。",
+        "next": "用相同候选清单分别评价重排前后排名。",
+        "compute": "候选越多，逐对计算开销越高。",
+        "license": "按模型卡核对重排权重和文档授权。",
+        "inputs": [
+          "text"
+        ],
+        "family": [
+          "1.2.1.5"
+        ],
+        "needsMatch": false
+      }
+    ]
+  },
+  {
+    "id": "04",
+    "title": "论文相似度与推荐",
+    "inputs": [
+      "text"
+    ],
+    "inputNodes": [
+      "1.1.1.2"
+    ],
+    "outputNodes": [
+      "1.1.2.3",
+      "1.1.2.5"
+    ],
+    "ask": "有标题、摘要和候选论文库吗？比较论文之间的接近程度还是短查询相关性？",
+    "metric": "在留出的相关论文对上检查排名和召回，排除重复版本。",
+    "example": "根据一篇 MOF 摘要查找相关研究。",
+    "candidates": [
+      {
+        "id": "specter2",
+        "name": "SPECTER2 论文表示",
+        "kind": "pipeline",
+        "source": "Allen Institute for AI",
+        "version": "allenai/specter2_base 配套 specter2 适配器",
+        "url": "https://huggingface.co/allenai/specter2",
+        "routes": [
+          "context"
+        ],
+        "requires": "library",
+        "why": "将论文标题和摘要编码成向量，按语义接近程度查找论文。",
+        "check": "底座和任务适配器须匹配。短查询与论文近邻检索的设置不同。",
+        "next": "固定标题与摘要格式、适配器和索引，抽查前十篇结果。",
+        "compute": "缓存候选论文向量，评估索引容量。",
+        "license": "核对 AI2 底座与适配器许可，确认文献可建库。",
+        "inputs": [
+          "text"
+        ],
+        "family": [
+          "1.2.1.5"
+        ],
+        "needsMatch": false
+      }
+    ]
+  },
+  {
+    "id": "05",
+    "title": "论文图表、文档或视频问答",
+    "inputs": [
+      "image",
+      "micro",
+      "video",
+      "mixed"
+    ],
+    "inputNodes": [
+      "1.1.1.3",
+      "1.1.1.7"
+    ],
+    "outputNodes": [
+      "1.1.2.6"
+    ],
+    "ask": "要读取图表数值、理解图文关系还是定位视频片段？能否提供原图或清晰帧？",
+    "metric": "对照原图核查数值、单位、页码、区域或时间戳，并统计漏项。",
+    "example": "从等温线图中定位坐标轴和图例，标出原图待核对位置。",
+    "candidates": [
+      {
+        "id": "qwen-vl",
+        "name": "Qwen3-VL 图文与视频理解",
+        "kind": "weight",
+        "source": "Qwen",
+        "version": "Qwen3-VL-4B-Instruct",
+        "url": "https://github.com/QwenLM/Qwen3-VL",
+        "routes": [
+          "context"
+        ],
+        "requires": "prompt",
+        "why": "结合图像或视频帧和问题提取可见信息。",
+        "check": "密集图表、小字和尺度容易误读，精确数据优先取自原始表格。",
+        "next": "保留问题与原始页面位置，逐项检查数值和证据。",
+        "compute": "分辨率、帧数和上下文会增加显存需求。",
+        "license": "核对所选视觉模型与上传素材的授权。",
+        "inputs": [
+          "image",
+          "micro",
+          "video",
+          "mixed"
+        ],
+        "family": [
+          "1.2.1.5"
+        ],
+        "needsMatch": false
+      }
+    ]
+  },
+  {
+    "id": "15",
+    "title": "表格分类与数值回归",
+    "inputs": [
+      "table",
+      "formula"
+    ],
+    "inputNodes": [
+      "1.1.1.1"
+    ],
+    "outputNodes": [
+      "1.1.2.1",
+      "1.1.2.2"
+    ],
+    "ask": "目标是类别还是数值？有多少带目标值的独立样本？化学式怎样转成特征？",
+    "metric": "分类检查各类召回率与宏平均 F1，回归用原单位报告 MAE，均按独立对象分组。",
+    "example": "用配方和龄期预测混凝土强度，或用元素比例预测玻璃形成能力。",
+    "candidates": [
+      {
+        "id": "tabpfn",
+        "name": "TabPFN 表格基础模型",
+        "kind": "weight",
+        "source": "Prior Labs",
+        "version": "本地 TabPFNClassifier 或 TabPFNRegressor，按任务固定权重版本",
+        "url": "https://docs.priorlabs.ai/quickstart",
+        "routes": [
+          "context"
+        ],
+        "requires": "context",
+        "why": "给定同一任务的带标签样本作为上下文，常规预测可不更新基础权重。",
+        "check": "不能凭空得出任意新目标。核对字段、样本规模、类别数和版本，化学式先数值化。",
+        "next": "只用开发数据作为上下文，在同一留出集上与树模型比较。",
+        "compute": "本地需先获权重，按行数、列数与版本评估显存。",
+        "license": "核对 Prior Labs 所选版本的访问与使用许可。",
+        "inputs": [
+          "table",
+          "formula"
+        ],
+        "family": [
+          "1.2.1.5"
+        ],
+        "needsMatch": false
+      },
+      {
+        "id": "catboost",
+        "name": "CatBoost",
+        "kind": "algorithm",
+        "source": "CatBoost",
+        "version": "CatBoostClassifier 或 CatBoostRegressor",
+        "url": "https://catboost.ai/docs/en/concepts/python-reference_catboostregressor_fit",
+        "routes": [
+          "fit"
+        ],
+        "requires": "labeled",
+        "why": "适合含类别和连续字段的表格，用本地标签拟合提升树。",
+        "check": "没有本任务的训练产物时不能直接预测。避免把类别编号当连续变量。",
+        "next": "声明类别列，固定验证集选择轮次，保存完整字段顺序。",
+        "compute": "可先用 CPU 建基线，按实际数据量调整树深和线程。",
+        "license": "核对 CatBoost 发行版与所用数据许可。",
+        "inputs": [
+          "table",
+          "formula"
+        ],
+        "family": [
+          "1.2.1.2",
+          "1.2.1.11"
+        ],
+        "needsMatch": false
+      },
+      {
+        "id": "random-forest",
+        "name": "随机森林",
+        "kind": "algorithm",
+        "source": "scikit-learn",
+        "version": "RandomForestClassifier 或 RandomForestRegressor",
+        "url": "https://scikit-learn.org/stable/modules/ensemble.html",
+        "routes": [
+          "fit"
+        ],
+        "requires": "labeled",
+        "why": "适合作为分类或回归的非线性基线，在训练集独立构建多棵树。",
+        "check": "须先拟合，化学式先转成固定顺序的数值特征。注意同材料变体跨集。",
+        "next": "固定随机种子与数据划分，比较简单基线、不同叶节点大小的验证误差。",
+        "compute": "可用 CPU 并行，控制树数、深度和内存。",
+        "license": "核对 scikit-learn 软件许可和数据授权。",
+        "inputs": [
+          "table",
+          "formula"
+        ],
+        "family": [
+          "1.2.1.2",
+          "1.2.1.11"
+        ],
+        "needsMatch": false
+      },
+      {
+        "id": "xgboost",
+        "name": "XGBoost",
+        "kind": "algorithm",
+        "source": "XGBoost",
+        "version": "XGBClassifier 或 XGBRegressor",
+        "url": "https://xgboost.readthedocs.io/en/stable/python/python_api.html",
+        "routes": [
+          "fit"
+        ],
+        "requires": "labeled",
+        "why": "可拟合非线性表格关系，逐轮构建提升树。",
+        "check": "需要目标标签。若已有保存模型，另走加载路线并核对特征变换。",
+        "next": "用验证集选树数及学习率，保留模型配置和输入列定义。",
+        "compute": "CPU 可建基线，较大任务再测试硬件加速。",
+        "license": "核对 XGBoost 版本许可与模型来源。",
+        "inputs": [
+          "table",
+          "formula"
+        ],
+        "family": [
+          "1.2.1.2",
+          "1.2.1.11"
+        ],
+        "needsMatch": false
+      }
+    ]
+  },
+  {
+    "id": "16",
+    "title": "仪器读数与时间序列预测",
+    "inputs": [
+      "series"
+    ],
+    "inputNodes": [
+      "1.1.1.2"
+    ],
+    "outputNodes": [
+      "1.1.2.2",
+      "1.1.2.4"
+    ],
+    "ask": "采样间隔、历史长度和预测跨度是多少？哪些未来协变量在预测时已经可见？",
+    "metric": "滚动回测，分预测跨度报告 MAE，区间另报覆盖率，与持久性或季节基线比较。",
+    "example": "根据截至今天的仪器读数预测未来一周的变化。",
+    "candidates": [
+      {
+        "id": "chronos",
+        "name": "Chronos-2",
+        "kind": "weight",
+        "source": "Amazon",
+        "version": "amazon/chronos-2",
+        "url": "https://huggingface.co/amazon/chronos-2",
+        "routes": [
+          "context"
+        ],
+        "requires": "history",
+        "why": "用已有观测做多步预测，可输出分位数并纳入协变量。",
+        "check": "未来协变量必须是预测时已知的量。缺测、采样变化与仪器漂移须核对。",
+        "next": "按历史时点逐次回测，检查各步误差和预测区间。",
+        "compute": "根据序列数、历史长度与预测跨度测试内存及延迟。",
+        "license": "核对 Amazon 的 Chronos-2 权重与代码许可。",
+        "inputs": [
+          "series"
+        ],
+        "family": [
+          "1.2.1.5"
+        ],
+        "needsMatch": false
+      },
+      {
+        "id": "timesfm",
+        "name": "TimesFM",
+        "kind": "weight",
+        "source": "Google Research",
+        "version": "google/timesfm-2.5-200m-pytorch",
+        "url": "https://github.com/google-research/timesfm",
+        "routes": [
+          "context"
+        ],
+        "requires": "history",
+        "why": "可先用历史数值序列预测后续趋势，作为无需重训的候选。",
+        "check": "核对权重对应的上下文、预测长度和数据频率。突变工况需单测。",
+        "next": "用相同时间边界与季节基线比较，单列不同工况结果。",
+        "compute": "按序列长度、批大小及运行后端测试资源。",
+        "license": "按 TimesFM 对应版本核查模型和实现许可。",
+        "inputs": [
+          "series"
+        ],
+        "family": [
+          "1.2.1.5"
+        ],
+        "needsMatch": false
+      }
+    ]
+  },
+  {
+    "id": "17",
+    "title": "语音转文字与区分发言人",
+    "inputs": [
+      "audio"
+    ],
+    "inputNodes": [
+      "1.1.1.2"
+    ],
+    "outputNodes": [
+      "1.1.2.6",
+      "1.1.2.8"
+    ],
+    "ask": "需要转写内容、区分谁在何时说话，还是两者合并？录音语言和声道是什么？",
+    "metric": "转写报告字错率或词错率，发言人分段另报说话人分离错误率和交叠规则。",
+    "example": "转写组会录音，并按发言人标记时间区间。",
+    "candidates": [
+      {
+        "id": "whisper",
+        "name": "Whisper 语音转写",
+        "kind": "weight",
+        "source": "OpenAI",
+        "version": "Whisper small 多语种权重",
+        "url": "https://github.com/openai/whisper",
+        "routes": [
+          "direct"
+        ],
+        "requires": "optional",
+        "why": "将录音转写为文本，适合先评估术语与数字识别。",
+        "check": "核对语言与任务，英语专用权重不适合中文。转写不自动区分发言人。",
+        "next": "抽查专业术语、单位和静音段，长录音核对切分边界。",
+        "compute": "需音频解码环境，按设备选模型规模并测实时速度。",
+        "license": "核对 Whisper 许可及录音使用授权。",
+        "inputs": [
+          "audio"
+        ],
+        "family": [
+          "1.2.1.5"
+        ],
+        "needsMatch": false,
+        "outputNodes": [
+          "1.1.2.6"
+        ]
+      },
+      {
+        "id": "pyannote",
+        "name": "pyannote.audio 说话人分段",
+        "kind": "pipeline",
+        "source": "pyannote",
+        "version": "pyannote/speaker-diarization-community-1",
+        "url": "https://github.com/pyannote/pyannote-audio",
+        "routes": [
+          "direct"
+        ],
+        "requires": "optional",
+        "why": "对录音标出各发言人的时间段，可和转写结果对齐。",
+        "check": "发言人编号不等同真实身份，也不提供文字内容。核对多人交叠。",
+        "next": "用人工分段对照，核查人数、轮换边界和交叠讲话。",
+        "compute": "首次下载检查访问条件，长音频需测试运行时长。",
+        "license": "核对 Community-1 许可和访问协议，确认录音授权。",
+        "inputs": [
+          "audio"
+        ],
+        "family": [
+          "1.2.1.5"
+        ],
+        "needsMatch": false,
+        "outputNodes": [
+          "1.1.2.6"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "18",
+    "title": "文字转语音",
+    "inputs": [
+      "text"
+    ],
+    "inputNodes": [
+      "1.1.1.2"
+    ],
+    "outputNodes": [
+      "1.1.2.2"
+    ],
+    "ask": "要朗读的语言、声音和术语发音有何要求？",
+    "metric": "核对可懂度、漏读率、术语和单位读音，并记录生成延迟。",
+    "example": "把实验讲义转换为普通话讲解音频。",
+    "candidates": [
+      {
+        "id": "qwen-tts",
+        "name": "Qwen3-TTS 语音合成",
+        "kind": "weight",
+        "source": "Qwen",
+        "version": "Qwen3-TTS-12Hz-0.6B-CustomVoice",
+        "url": "https://github.com/QwenLM/Qwen3-TTS",
+        "routes": [
+          "direct"
+        ],
+        "requires": "optional",
+        "why": "用预设音色将文本合成为语音波形。",
+        "check": "先核对支持的语言与音色。化学式、缩写和单位常需改写为读音。",
+        "next": "用短片段测试数字读法，再检查长句断句和遗漏。",
+        "compute": "本地运行需评估音频长度、显存与生成速度。",
+        "license": "核对所选 TTS 权重与音色使用条件。",
+        "inputs": [
+          "text"
+        ],
+        "family": [
+          "1.2.1.5"
+        ],
+        "needsMatch": false
+      }
+    ]
+  }
+]

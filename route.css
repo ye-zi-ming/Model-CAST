@@ -1,0 +1,63 @@
+.nav-link, #branch-page button {display:inline-block;color:#183b50;text-decoration:none;font:inherit;font-size:.93rem;border:1px solid #bbcbd0;background:white;padding:.32rem .65rem;border-radius:.32rem;line-height:1.45;}
+.nav-link:hover,#branch-page button:hover {background:#eef5f5;}
+.subtle-link,.branch-bottom a,#branch-page a:not(.nav-link):not(.branch-link) {color:#1d5d78;text-underline-offset:.16rem;}
+#branch-page {height:auto;min-height:100dvh;line-height:1.55;background:#fcfdfd;}
+#branch-page .topbar {background:white;}
+.route-body {display:grid;grid-template-columns:minmax(11rem,15rem) minmax(0,47rem);width:min(72rem,100%);margin:1.6rem auto;gap:clamp(1rem,4vw,3.4rem);padding:0 1rem 2rem;}
+.route-nav {align-self:start;border-right:1px solid var(--line);padding-right:1rem;}
+.route-nav h2 {font-size:1.05rem;}
+.route-nav h3,.route-nav label {font-size:.93rem;margin:.75rem 0 .2rem;color:#405563;}
+.route-nav label,#branch-page select,#branch-page textarea {display:block;}
+.branch-link {display:block;padding:.25rem .5rem;margin-block:.1rem;color:#213c4a;text-decoration:none;overflow-wrap:anywhere;border-left:3px solid transparent;}
+.branch-link[aria-current] {border-color:#367d69;background:#e5f1ec;}
+#branch-page select,#branch-page textarea {max-width:100%;width:100%;font:inherit;color:inherit;border:1px solid #bdc9ce;border-radius:.3rem;background:white;padding:.36rem .5rem;}
+#branch-page textarea {resize:vertical;}
+.route-content {min-width:0;}
+.breadcrumbs,.muted,.example {color:#4c606a;font-size:.94rem;}
+.breadcrumbs {margin:0 0 .7rem;}
+.route-content h2 {margin:.15rem 0 .25rem;font-size:1.5rem;}
+.lead {margin:0 0 .6rem;}
+.level-chip {display:inline-block;background:var(--level-fill);border:1px solid var(--level-stroke);color:var(--level-ink);font:500 .78rem/1.55 system-ui;padding:.01rem .3rem;border-radius:.22rem;vertical-align:middle;}
+.e-card,.choice-group,.branch-bottom {margin-top:1rem;padding-top:.85rem;border-top:1px solid var(--line);}
+.e-card h3,.choice-group h3 {font-size:1.08rem;}
+.e-card p,.choice-row p {margin:.28rem 0;}
+.e-card label {display:block;margin-top:.7rem;font-weight:550;}
+.e-card .example {border-left:2px solid #c0cbd0;padding-left:.55rem;}
+.method-detail:empty {display:none;}
+.method-detail {margin:.7rem 0;padding:.6rem .8rem;border:1px solid var(--line);border-radius:.3rem;background:white;}
+.method-detail h4 {font-size:1rem;margin:0;}
+.step {margin:.45rem 0 0;padding-left:.6rem;border-left:2px solid var(--line);}
+.step summary, .choice-row summary {cursor:pointer;}
+.branch-bottom,.choice-row {display:flex;justify-content:space-between;gap:.7rem;align-items:center;}
+.choice-row {padding:.4rem 0;border-bottom:1px solid #e5ebed;align-items:flex-start;}
+.choice-row details {flex:1;}
+.choice-row button {flex:none;}
+.callout {margin:.7rem 0;background:#edf4f3;padding:.5rem .7rem;}
+.summary-sheet {width:min(54rem,100%);margin:1rem auto 2.5rem;padding:0 1rem;background:white;}
+.summary-title {font-size:1.18rem;}
+.summary-stage {margin:.85rem 0;}
+.summary-heading {font-size:1.1rem;border-bottom:1px solid var(--line);padding-bottom:.17rem;}
+.summary-list {margin:.3rem 0;padding:0;list-style:none;}
+.summary-row {margin:.4rem 0;break-inside:avoid;overflow-wrap:anywhere;}
+.summary-line {font-weight:600;}
+.summary-id {font-variant-numeric:tabular-nums;color:#4a626d;font-size:.85em;margin-right:.45em;}
+.summary-note,.summary-method {margin:.12rem 0 .12rem 1.1rem;font-size:.94rem;}
+.summary-answer {white-space:pre-wrap;overflow-wrap:anywhere;}
+.summary-note .summary-label {margin-right:.45em;}
+.summary-auto {margin-left:.45rem;font-size:.85em;color:#456759;}
+@media(max-width:680px){
+  .route-body{display:flex;flex-direction:column;margin:.7rem auto;padding:0 .7rem 1rem;gap:.8rem;}
+  .route-nav{width:100%;border-right:0;border-bottom:1px solid var(--line);padding:0 0 .65rem;}
+  .branch-link{display:inline-block;margin-right:.3rem;}
+  .route-content h2{font-size:1.3rem;}
+  .branch-bottom{flex-wrap:wrap;}
+}
+@media print{
+  #branch-page:has(.summary-sheet) .topbar{display:none;}
+  .summary-sheet{width:100%;margin:0;padding:0;}
+}
+
+.compare-methods {margin-top:.4rem;}
+.compare-methods summary {color:#275e77;cursor:pointer;}
+.compare-methods p {padding-left:.7rem;}
+#branch-page .undo-link {margin-left:.75rem;background:transparent;border:0;color:#526673;text-decoration:underline;font-size:.88rem;}

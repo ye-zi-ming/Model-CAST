@@ -1,0 +1,70 @@
+:root {
+  font-family: system-ui, "PingFang SC", "Microsoft YaHei", sans-serif;
+  color: #202934;
+  background: #fff;
+  --accent: #205b91;
+  --line: #d5dce2;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
+button, input { font: inherit; }
+button { cursor: pointer; color: inherit; }
+button:focus-visible, input:focus-visible, summary:focus-visible, a:focus-visible {
+  outline: 2px solid #2670a8; outline-offset: 2px;
+}
+h1,h2,h3,p { margin: 0; }
+.topbar,.mapbar,footer {display:flex; align-items:center; flex-wrap:wrap; gap:.45rem 1rem; padding:.55rem 1rem; }
+.topbar { border-bottom:1px solid var(--line); }
+h1 { font-size:1.25rem; white-space:nowrap; }
+#progress,footer { color:#475563; font-size:.85rem; }
+.tools,.controls {display:flex; align-items:center; gap:.35rem; }
+.tools { margin-left:auto; flex-wrap:wrap; }
+.tools button,.controls button,dialog button,.notice-strip button {
+  border:1px solid #c4ced5; background:white; color:inherit;
+  border-radius:.3rem; padding:.27rem .55rem; font-size:.91rem; line-height:1.5;
+}
+.tools button:hover,.controls button:hover,dialog button:hover { background:#eef4f8; }
+.mapbar {border-bottom:1px solid var(--line); gap:.5rem 1.1rem; }
+#scale { min-width:3rem; text-align:center; font-variant-numeric:tabular-nums; font-size:.9rem; }
+.relation-switch {display:flex; align-items:center; gap:.3rem; cursor:pointer; font-size:.92rem; }
+#search-form { position:relative; }
+#search { width:12rem; max-width:100%; padding:.32rem .55rem; border:1px solid #bfcbd2; border-radius:.3rem; font-size:.93rem; }
+#results { position:absolute; top:calc(100% + 4px); z-index:5; width:min(24rem,85vw); max-height:48vh; overflow:auto; background:white; border:1px solid var(--line); border-radius:.3rem; padding:.28rem; box-shadow:0 3px 10px #142d481b; }
+#results button { display:block; width:100%; text-align:left; border:0; padding:.38rem; }
+#viewport { position:relative; isolation:isolate; width:100%; flex:1; min-height:0; overflow:hidden; background:#fbfcfd; touch-action:none; cursor:grab; }
+#viewport:active {cursor:grabbing;}
+#world {position:absolute; top:0; left:0; transform-origin:0 0;}
+footer {border-top:1px solid var(--line); padding-block:.32rem; gap:.3rem .85rem;}
+.level-legend {display:inline-flex; flex-wrap:wrap; align-items:center; gap:.25rem;}
+.level-legend span {border:1px solid var(--level-stroke); background:var(--level-fill); color:var(--level-ink); padding:.04rem .38rem; border-radius:.25rem; font-size:.82rem;}
+.key {display:inline-flex;align-items:center;gap:.35rem;}
+.key i {width:1.6rem;border-top:2px solid #697c89;}
+.key .dash {border-top:2px dashed #96602a;}
+.notice-strip {position:fixed; bottom:2.7rem; left:50%; transform:translateX(-50%); max-width:min(94vw,45rem); width:max-content; display:flex; align-items:center; gap:1rem; z-index:2; background:#fff; border:1px solid #99b4ca; padding:.55rem .7rem; font-size:.9rem; border-radius:.3rem;}
+dialog {width:min(34rem,94vw); max-height:84vh; overflow:auto; color:inherit; border:1px solid #a4b5c2; border-radius:.45rem; padding:1rem 1.15rem;}
+dialog::backdrop {background:#1b26353d;}
+dialog header {display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;}
+dialog h2 {font-size:1.16rem;}
+dialog p,dialog h3,dialog details,dialog .actions {margin-top:.7rem;line-height:1.6;}
+dialog h3 {font-size:1rem;}
+dialog .linklike {border:0;color:var(--accent);text-align:left;padding:.16rem .22rem;}
+dialog .actions {display:flex;gap:.4rem;flex-wrap:wrap;}
+dialog .notice {padding:.4rem .65rem;background:#f0f4f7;}
+dialog summary {cursor:pointer;}
+dialog a {color:var(--accent);}
+[hidden] {display:none!important;}
+@media(max-width:680px) {
+  .topbar,.mapbar {padding:.4rem .55rem; gap:.35rem .5rem;}
+  .tools {margin-left:0;gap:.28rem;}
+  #search {width:9rem;}
+  .stage-links {gap:.16rem;}
+  .mapbar button {padding:.2rem .43rem;}
+  footer {font-size:.75rem;padding-inline:.55rem;}
+  #results {left:0;max-width:78vw;}
+}
+.mapbar select {font:inherit;border:1px solid #c4ced5;border-radius:.25rem;padding:.22rem;color:inherit;background:#fff;}
+.mapbar label {font-size:.9rem;}
+dialog label {display:block;margin:.65rem 0 .2rem;}
+dialog textarea {display:block;width:100%;font:inherit;padding:.4rem;margin-bottom:.5rem;}
+.route-answer {padding-left:1rem;font-size:.9rem;}
